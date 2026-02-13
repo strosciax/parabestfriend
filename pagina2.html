@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página 2 - Borracha</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+    }
+    #scratchCanvas {
+      margin-top: 20px;
+      touch-action: none; /* importante para celular */
+    }
+    .hidden {
+      display: none;
+    }
+    .button {
+      margin-top: 20px;
+      padding: 15px 30px;
+      background: #ff4081;
+      color: white;
+      font-size: 1.2em;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Apague para revelar</h2>
+  <canvas id="scratchCanvas" width="300" height="300"></canvas>
+  <p id="fofinha" class="hidden">💖 Você é minha melhor amiga, sempre especial 💖</p>
+  <button id="nextBtn" class="button hidden" onclick="window.location.href='pagina3.html'">
+    Ir para próxima página
+  </button>
+
+  <script>
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    const fofinha = document.getElementById('fofinha');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // Carregar a foto
+    const img = new Image();
+    img.src = 'foto.png'; // troque pelo nome da sua foto
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // Cobertura cinza
+      ctx.fillStyle = '#888';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+
+    let isDrawing = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      return {x, y};
+    }
+
+    function start(e) {
+      isDrawing = true;
+      erase(e);
+    }
+
+    function end() {
+      isDrawing = false;
+      // Checar se já apagou bastante
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparent = 0;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] === 0) transparent++;
+      }
+      if (transparent > pixels.length / 2) {
+        fofinha.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function erase(e) {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('mousemove', erase);
+
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchend', end);
+    canvas.addEventListener('touchmove', erase);
+  </script>
+
+</body>
+</html>

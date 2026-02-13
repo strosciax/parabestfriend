@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página 3 - Labirinto</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #e0f7fa;
+    }
+    #labirinto {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin: 20px auto;
+      background: #fff;
+      border: 5px solid #00796b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .parede {
+      position: absolute;
+      background: #00796b;
+    }
+    #chave {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: gold;
+      border-radius: 50%;
+      line-height: 40px;
+      text-align: center;
+      font-size: 20px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #cadeado {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #555;
+      border-radius: 10px;
+      line-height: 50px;
+      text-align: center;
+      font-size: 24px;
+      color: white;
+      bottom: 10px;
+      right: 10px;
+    }
+    .hidden {
+      display: none;
+    }
+    .button {
+      margin-top: 20px;
+      padding: 15px 30px;
+      background: #ff4081;
+      color: white;
+      font-size: 1.2em;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Leve a chave até o cadeado</h2>
+  <div id="labirinto">
+    <!-- paredes decorativas -->
+    <div class="parede" style="top:80px; left:0; width:200px; height:20px;"></div>
+    <div class="parede" style="top:160px; left:100px; width:200px; height:20px;"></div>
+    <div class="parede" style="top:240px; left:0; width:200px; height:20px;"></div>
+
+    <!-- chave -->
+    <div id="chave">🔑</div>
+
+    <!-- cadeado -->
+    <div id="cadeado">🔒</div>
+  </div>
+
+  <button id="nextBtn" class="button hidden" onclick="window.location.href='pagina4.html'">
+    Ir para próxima página
+  </button>
+
+  <script>
+    const chave = document.getElementById('chave');
+    const cadeado = document.getElementById('cadeado');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let offsetX, offsetY, dragging = false;
+
+    function startDrag(e) {
+      dragging = true;
+      const rect = chave.getBoundingClientRect();
+      if (e.touches) {
+        offsetX = e.touches[0].clientX - rect.left;
+        offsetY = e.touches[0].clientY - rect.top;
+      } else {
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      }
+    }
+
+    function drag(e) {
+      if (!dragging) return;
+      e.preventDefault();
+      const labRect = document.getElementById('labirinto').getBoundingClientRect();
+      let x, y;
+      if (e.touches) {
+        x = e.touches[0].clientX - labRect.left - offsetX;
+        y = e.touches[0].clientY - labRect.top - offsetY;
+      } else {
+        x = e.clientX - labRect.left - offsetX;
+        y = e.clientY - labRect.top - offsetY;
+      }
+      chave.style.left = x + 'px';
+      chave.style.top = y + 'px';
+
+      // checar colisão com cadeado
+      const chaveRect = chave.getBoundingClientRect();
+      const cadeadoRect = cadeado.getBoundingClientRect();
+      if (!(chaveRect.right < cadeadoRect.left ||
+            chaveRect.left > cadeadoRect.right ||
+            chaveRect.bottom < cadeadoRect.top ||
+            chaveRect.top > cadeadoRect.bottom)) {
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function endDrag() {
+      dragging = false;
+    }
+
+    chave.addEventListener('mousedown', startDrag);
+    chave.addEventListener('mousemove', drag);
+    chave.addEventListener('mouseup', endDrag);
+
+    chave.addEventListener('touchstart', startDrag);
+    chave.addEventListener('touchmove', drag);
+    chave.addEventListener('touchend', endDrag);
+  </script>
+
+</body>
+</html>
